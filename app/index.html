@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StackSwitch — Interactive SaaS &amp; Automation Cost-Migration Calculator</title>
+  <meta name="description" content="Calculate your exact 12-month SaaS savings across Zapier, Make, n8n, Substack, Mailchimp, beehiiv, Kit, Brevo, and Framer—plus download free 1-click migration kits." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⇄</span>
+        <div>
+          <strong>StackSwitch</strong>
+          <span class="brand-tag">Anti-Subscription-Creep Engine</span>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <label class="currency-picker" for="currencySelect">
+          <span>Currency</span>
+          <select id="currencySelect" aria-label="Display currency">
+            <option value="USD" selected>USD ($)</option>
+            <option value="ZAR">ZAR (R)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </label>
+        <a href="#migration-kits" class="btn btn-ghost btn-sm">Free Migration Kits</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">2027 Verified Pricing · Zero Sign-Up Required</div>
+      <h1>Stop overpaying for SaaS.<br />See your exact 12-month switch math.</h1>
+      <p class="hero-sub">
+        Dial in your real monthly workflow runs, subscriber count, paid newsletter revenue, and web stack.
+        Compare live 12-month TCO and grab a free JSON migration blueprint so you can switch in 15 minutes without breaking production.
+      </p>
+    </section>
+
+    <!-- Wedge Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Calculator categories">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="automation">
+        1. Automation <span class="tab-pill">Zapier · Make · n8n</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="email">
+        2. Email &amp; Newsletter <span class="tab-pill">beehiiv · Kit · Brevo</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="web">
+        3. Websites <span class="tab-pill">Framer vs Legacy</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="audit">
+        4. Full SaaS Burn Audit <span class="tab-pill accent-pill" id="auditBadge">Combined</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: AUTOMATION -->
+    <section id="panel-automation" class="panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card inputs-card">
+          <h2>Your Automation Workload</h2>
+          <p class="muted">Zapier bills per action step. Make bills per module credit. n8n Cloud bills per full workflow run.</p>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="autoRuns">Monthly Workflow Runs</label>
+              <output id="autoRunsVal">2,500</output>
+            </div>
+            <input type="range" id="autoRuns" min="250" max="50000" step="250" value="2500" />
+            <div class="range-marks"><span>250</span><span>10K</span><span>25K</span><span>50K</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="autoSteps">Average Steps per Workflow</label>
+              <output id="autoStepsVal">6 steps</output>
+            </div>
+            <input type="range" id="autoSteps" min="2" max="20" step="1" value="6" />
+            <div class="range-marks"><span>2 (simple)</span><span>6 (standard)</span><span>12 (branching)</span><span>20 (AI agent)</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="autoCurrent">Current Automation Platform</label>
+            </div>
+            <select id="autoCurrent">
+              <option value="zapier" selected>Zapier</option>
+              <option value="make">Make.com</option>
+              <option value="n8n">n8n Cloud</option>
+            </select>
+          </div>
+
+          <div class="math-box" id="autoWorkloadSummary"></div>
+        </div>
+
+        <div class="card results-card">
+          <div class="results-header">
+            <div>
+              <span class="eyebrow">12-Month Automation TCO</span>
+              <h2 id="autoHeadline">Save $0/yr by switching</h2>
+            </div>
+            <div class="savings-pill" id="autoSavingsBadge">$0 / yr saved</div>
+          </div>
+          <div id="autoComparisonList" class="comparison-list"></div>
+          <div class="kit-callout">
+            <div>
+              <strong>Don't rebuild from scratch:</strong> Download our free importable JSON blueprints for n8n &amp; Make below.
+            </div>
+            <a href="#migration-kits" class="btn btn-secondary btn-sm">Get JSON Kits ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EMAIL & NEWSLETTER -->
+    <section id="panel-email" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card inputs-card">
+          <h2>Your Audience &amp; Newsletter</h2>
+          <p class="muted">Compare Mailchimp contact-tier hikes &amp; Substack's 10% revenue cut against beehiiv, Kit, and Brevo.</p>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="emailSubs">Total Subscribers / Contacts</label>
+              <output id="emailSubsVal">10,000</output>
+            </div>
+            <input type="range" id="emailSubs" min="500" max="100000" step="500" value="10000" />
+            <div class="range-marks"><span>500</span><span>10K</span><span>50K</span><span>100K</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="emailSends">Campaigns Sent per Month</label>
+              <output id="emailSendsVal">6 sends/mo</output>
+            </div>
+            <input type="range" id="emailSends" min="1" max="20" step="1" value="6" />
+            <div class="range-marks"><span>1/mo</span><span>4 (weekly)</span><span>12</span><span>20</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="emailPaidRev">Monthly Paid-Newsletter Revenue</label>
+              <output id="emailPaidRevVal">$2,000/mo</output>
+            </div>
+            <input type="range" id="emailPaidRev" min="0" max="25000" step="250" value="2000" />
+            <div class="range-marks" id="emailPaidRevMarks"><span>$0 (free list)</span><span>$2K</span><span>$10K</span><span>$25K</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="emailCurrent">Current Email Platform</label>
+            </div>
+            <select id="emailCurrent">
+              <option value="substack" selected>Substack (10% rev cut)</option>
+              <option value="mailchimp">Mailchimp (contact tiers)</option>
+              <option value="kit">Kit (ConvertKit)</option>
+              <option value="beehiiv">beehiiv</option>
+              <option value="brevo">Brevo</option>
+            </select>
+          </div>
+
+          <div class="math-box" id="emailWorkloadSummary"></div>
+        </div>
+
+        <div class="card results-card">
+          <div class="results-header">
+            <div>
+              <span class="eyebrow">12-Month Email &amp; Fee TCO</span>
+              <h2 id="emailHeadline">Save $0/yr by switching</h2>
+            </div>
+            <div class="savings-pill" id="emailSavingsBadge">$0 / yr saved</div>
+          </div>
+          <div id="emailComparisonList" class="comparison-list"></div>
+          <div class="footnote">
+            Note: Standard Stripe processing fees (~2.9% + $0.30) apply equally across all paid newsletter platforms and are excluded to isolate platform fees &amp; Substack's 10% cut.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEBSITES -->
+    <section id="panel-web" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card inputs-card">
+          <h2>Your Marketing Site Stack</h2>
+          <p class="muted">Compare Framer's per-site plans against Webflow, Squarespace, and managed WordPress + paid plugins.</p>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="webSites">Active Marketing Sites</label>
+              <output id="webSitesVal">2 sites</output>
+            </div>
+            <input type="range" id="webSites" min="1" max="10" step="1" value="2" />
+            <div class="range-marks"><span>1</span><span>3</span><span>6</span><span>10</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="webTier">Site Complexity</label>
+            </div>
+            <select id="webTier">
+              <option value="basic">Landing Page / Portfolio (≤ 30 pages, light CMS)</option>
+              <option value="pro" selected>Growth Marketing Site (CMS collections, staging, SEO)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="webEditors">Extra Team Editors</label>
+              <output id="webEditorsVal">0 extra</output>
+            </div>
+            <input type="range" id="webEditors" min="0" max="5" step="1" value="0" />
+            <div class="range-marks"><span>0 (solo)</span><span>2</span><span>5</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="webCurrent">Current Website Stack</label>
+            </div>
+            <select id="webCurrent">
+              <option value="wordpress" selected>Managed WordPress + Paid Plugins</option>
+              <option value="webflow">Webflow</option>
+              <option value="squarespace">Squarespace</option>
+              <option value="framer">Framer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card results-card">
+          <div class="results-header">
+            <div>
+              <span class="eyebrow">12-Month Website Stack TCO</span>
+              <h2 id="webHeadline">Save $0/yr by switching</h2>
+            </div>
+            <div class="savings-pill" id="webSavingsBadge">$0 / yr saved</div>
+          </div>
+          <div id="webComparisonList" class="comparison-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FULL SAAS BURN AUDIT -->
+    <section id="panel-audit" class="panel" role="tabpanel">
+      <div class="card audit-card">
+        <div class="audit-top">
+          <div>
+            <span class="eyebrow">Combined 12-Month StackSwitch Report</span>
+            <h2>Your Annual SaaS Burn Audit</h2>
+            <p class="muted">Totals combine your exact settings from Automation, Email, and Website tabs.</p>
+          </div>
+          <div class="audit-actions">
+            <button id="copyReportBtn" class="btn btn-primary" type="button">Copy Shareable Report</button>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <span class="kpi-label">Current 12-Mo Spend</span>
+            <strong id="auditCurrentTotal">$0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Recommended 12-Mo Spend</span>
+            <strong id="auditBestTotal">$0</strong>
+          </div>
+          <div class="kpi kpi-highlight">
+            <span class="kpi-label">Verified Annual Savings</span>
+            <strong id="auditSavedTotal">$0</strong>
+          </div>
+        </div>
+
+        <div id="auditBreakdown" class="audit-breakdown"></div>
+      </div>
+    </section>
+
+    <!-- FREE MIGRATION KITS SECTION -->
+    <section id="migration-kits" class="kits-section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Zero-Friction Switching</span>
+          <h2>Free 1-Click Migration Kits</h2>
+          <p class="muted">Import these production-ready JSON workflows and Framer starters straight into your new stack—no email gate required.</p>
+        </div>
+      </div>
+
+      <div class="kits-grid">
+        <article class="kit-card">
+          <div class="kit-tag">n8n Cloud JSON · Automation</div>
+          <h3>Zapier → n8n AI Lead Router</h3>
+          <p>Replaces a 6-step Zapier lead workflow (Webhook → Clean → Score → Slack → CRM → Auto-Reply) with <strong>1 n8n execution</strong>. Cuts task burn by ~83%.</p>
+          <div class="kit-actions">
+            <a class="btn btn-secondary btn-sm" href="migration-kits/01-zapier-to-n8n-lead-router.json" download>Download JSON</a>
+            <a class="btn btn-primary btn-sm" data-aff="n8n" target="_blank" rel="noopener noreferrer">Deploy on n8n Cloud →</a>
+          </div>
+        </article>
+
+        <article class="kit-card">
+          <div class="kit-tag">Make.com Blueprint · Email Sync</div>
+          <h3>Zapier → Make Newsletter Sync</h3>
+          <p>Routes signup webhooks through deduplication and tags directly into beehiiv or Kit, plus logs to Google Sheets—at ~1/5th Zapier's cost.</p>
+          <div class="kit-actions">
+            <a class="btn btn-secondary btn-sm" href="migration-kits/02-zapier-to-make-newsletter-sync.json" download>Download Blueprint</a>
+            <a class="btn btn-primary btn-sm" data-aff="make" target="_blank" rel="noopener noreferrer">Import to Make →</a>
+          </div>
+        </article>
+
+        <article class="kit-card">
+          <div class="kit-tag">Framer Component · Web + Newsletter</div>
+          <h3>Framer Creator Stack Launch Kit</h3>
+          <p>Drop-in Framer React code component + section blueprint for a fast landing page wired to a Make/n8n webhook or server-side proxy for beehiiv &amp; Kit.</p>
+          <div class="kit-actions">
+            <a class="btn btn-secondary btn-sm" href="migration-kits/03-framer-creator-stack-component.tsx" download>Download Component</a>
+            <a class="btn btn-primary btn-sm" data-aff="framer" target="_blank" rel="noopener noreferrer">Open in Framer →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div>
+          <strong>StackSwitch</strong> · Built for bootstrapped founders, creators &amp; lean agencies.
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="contact.html">About &amp; Contact</a>
+          <a href="privacy.html">Privacy Policy</a>
+        </nav>
+      </div>
+      <div class="disclosure">
+        <strong>Affiliate Disclosure:</strong> Some outbound links carry our partner tag (<code>aff_gemini</code>). If you upgrade after trying a tool, we may earn a commission at no extra cost to you—and often unlock extended trials or partner discounts. Our pricing math is strictly transparent and never altered by commission rates.
+      </div>
+    </div>
+  </footer>
+
+  <script src="pricing-data.js"></script>
+  <script src="calculator.js"></script>
+</body>
+</html>

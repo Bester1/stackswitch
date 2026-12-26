@@ -1,0 +1,227 @@
+{
+  "name": "StackSwitch — Zapier to n8n AI Lead Router (6 Zapier Tasks -> 1 n8n Execution)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stackswitch-lead-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-intake",
+      "name": "1. Lead Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "norm-email",
+              "name": "email",
+              "value": "={{ ($json.body.email || '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-name",
+              "name": "full_name",
+              "value": "={{ ($json.body.name || 'Founder').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-company",
+              "name": "company",
+              "value": "={{ ($json.body.company || 'Unknown').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-budget",
+              "name": "monthly_saas_spend",
+              "value": "={{ Number($json.body.monthly_saas_spend || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "norm-tier",
+              "name": "lead_tier",
+              "value": "={{ Number($json.body.monthly_saas_spend || 0) >= 500 ? 'HIGH_INTENT' : 'STANDARD' }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-utm",
+              "name": "source_tag",
+              "value": "stackswitch_n8n_kit_aff_gemini",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-normalize-score",
+      "name": "2. Clean, Normalize & Score Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid-email",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-filter-valid",
+      "name": "3. Filter Valid Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE_WITH_YOUR_SLACK_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `New ${$json.lead_tier} Lead: ${$json.full_name} (${$json.email}) | Company: ${$json.company} | Est. Spend: $${$json.monthly_saas_spend}/mo` }) }}",
+        "options": {}
+      },
+      "id": "node-slack-alert",
+      "name": "4. Notify Slack Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.example-crm.com/v1/contacts/upsert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_CRM_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.email, name: $json.full_name, company: $json.company, tier: $json.lead_tier, source: $json.source_tag }) }}",
+        "options": {}
+      },
+      "id": "node-crm-upsert",
+      "name": "5. Upsert Contact in CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_EMAIL_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'hello@yourdomain.com', to: [$json.email], subject: `Thanks for reaching out, ${$json.full_name}`, text: `Hi ${$json.full_name},\\n\\nWe received your inquiry for ${$json.company} and will follow up shortly.` }) }}",
+        "options": {}
+      },
+      "id": "node-auto-reply",
+      "name": "6. Send Auto-Reply Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 520]
+    },
+    {
+      "parameters": {
+        "content": "## StackSwitch Migration Note\nIn Zapier, this 6-step flow (Webhook -> Clean/Score -> Filter -> Slack -> CRM -> Auto-Reply) burns **5 billable tasks per lead**.\nIn n8n Cloud, the entire run counts as **1 single execution**.\n\n**Setup (2 minutes):**\n1. Copy the Production URL from Node 1 and paste into your website form.\n2. Replace the Slack Webhook URL in Node 4.\n3. Replace the CRM endpoint & Bearer token in Node 5 (or swap for native HubSpot/Notion/Airtable node).\n4. Replace the email API key & sender in Node 6 (Resend, Brevo, or native Gmail/SMTP node).\n\nBuilt by StackSwitch (tracking: aff_gemini).",
+        "height": 290,
+        "width": 460
+      },
+      "id": "node-sticky-readme",
+      "name": "Sticky Note — Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 480]
+    }
+  ],
+  "connections": {
+    "1. Lead Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "2. Clean, Normalize & Score Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Clean, Normalize & Score Lead": {
+      "main": [
+        [
+          {
+            "node": "3. Filter Valid Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Filter Valid Email": {
+      "main": [
+        [
+          {
+            "node": "4. Notify Slack Channel",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "5. Upsert Contact in CRM",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "6. Send Auto-Reply Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateSource": "StackSwitch",
+    "trackingId": "aff_gemini",
+    "targetPlatform": "n8n Cloud"
+  }
+}

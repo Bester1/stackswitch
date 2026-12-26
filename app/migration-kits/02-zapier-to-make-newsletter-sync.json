@@ -1,0 +1,119 @@
+{
+  "name": "StackSwitch — Zapier to Make Newsletter Sync (Webhook -> Filter -> beehiiv/Kit + Sheets)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": 0,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        },
+        "notes": "Step 1: Replace Zapier Catch Hook with this Make Custom Webhook URL."
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "filter": {
+        "name": "Valid Email Only",
+        "conditions": [
+          [
+            {
+              "a": "{{1.email}}",
+              "b": "@",
+              "o": "text:contain"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "https://api.beehiiv.com/v2/publications/REPLACE_PUBLICATION_ID/subscriptions",
+        "serializeUrl": false,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer REPLACE_BEEHIIV_API_KEY"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "contentType": "application/json",
+        "data": "{\"email\":\"{{lower(trim(1.email))}}\",\"reactivate_existing\":true,\"send_welcome_email\":true,\"utm_source\":\"{{ifempty(1.utm_source; \"stackswitch\")}}\",\"utm_campaign\":\"{{ifempty(1.utm_campaign; \"aff_gemini\")}}\"}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 320,
+          "y": 0
+        },
+        "notes": "Step 2: Upserts subscriber into beehiiv (or swap URL to https://api.kit.com/v4/subscribers for Kit)."
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": 0
+      },
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "insertDataOption": "INSERT_ROWS",
+        "valueInputOption": "USER_ENTERED",
+        "values": {
+          "0": "{{now}}",
+          "1": "{{lower(trim(1.email))}}",
+          "2": "{{ifempty(1.first_name; \"Subscriber\")}}",
+          "3": "{{ifempty(1.utm_source; \"organic\")}}",
+          "4": "{{2.statusCode}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 640,
+          "y": 0
+        },
+        "notes": "Step 3: Logs every synced subscriber to a backup Google Sheet for attribution tracking."
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "stackswitch": {
+      "kitId": "make-newsletter-sync-v1",
+      "trackingId": "aff_gemini",
+      "estimatedSavings": "Up to 80% cheaper than Zapier Pro/Team at 10K+ monthly operations"
+    }
+  }
+}
